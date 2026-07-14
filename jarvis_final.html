@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>J.A.R.V.I.S</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@100;200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#07090d;--panel:#08090e;--b:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.03);
+  --t:rgba(255,255,255,0.82);--t2:rgba(255,255,255,0.45);--t3:rgba(255,255,255,0.22);
+  --up:#30d158;--dn:#ff453a;--blue:#0a84ff;--gold:#ffd60a;--orange:#ff9f0a;--purple:#bf5af2;
+  --mono:'Share Tech Mono',monospace;--sans:'Inter',sans-serif;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);}
+body{display:flex;flex-direction:column;font-family:var(--mono);color:var(--t);font-size:9px;}
+
+/* TOPBAR */
+.topbar{height:26px;background:rgba(0,0,0,0.7);border-bottom:1px solid var(--b);display:flex;align-items:center;padding:0 12px;flex-shrink:0;backdrop-filter:blur(20px);}
+.tb-logo{font-family:var(--sans);font-weight:200;font-size:11px;letter-spacing:6px;color:rgba(255,255,255,0.3);padding-right:14px;border-right:1px solid var(--b);}
+.tb-item{font-size:7px;color:var(--t3);padding:0 10px;border-right:1px solid var(--b);height:26px;display:flex;align-items:center;gap:4px;letter-spacing:0.3px;}
+.tb-item b{color:rgba(255,255,255,0.55);font-weight:400;}
+.live-pill{width:5px;height:5px;border-radius:50%;background:var(--up);animation:pglow 2s ease-in-out infinite;flex-shrink:0;}
+@keyframes pglow{0%,100%{box-shadow:0 0 0 0 rgba(48,209,88,0.5)}50%{box-shadow:0 0 0 5px rgba(48,209,88,0)}}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:0;}
+.tb-clock{font-size:10px;color:var(--t2);padding:0 14px;border-left:1px solid var(--b);font-family:var(--sans);font-weight:200;letter-spacing:1px;}
+
+/* MAIN LAYOUT: left | right */
+.main{flex:1;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;}
+
+/* ═══ LEFT PANEL ═══ */
+.left-panel{display:flex;flex-direction:column;border-right:1px solid var(--b);overflow:hidden;}
+
+/* JARVIS VOICE — 60% */
+.voice-section{flex:0 0 60%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:radial-gradient(ellipse at center, #0d1525 0%, #07090d 70%);border-bottom:1px solid var(--b);overflow:hidden;}
+
+/* Subtle grid bg */
+.voice-section::before{content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(10,132,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(10,132,255,0.04) 1px,transparent 1px);
+  background-size:32px 32px;pointer-events:none;}
+
+.orb-container{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;z-index:2;}
+
+/* Ring system */
+.rings{position:relative;width:240px;height:240px;display:flex;align-items:center;justify-content:center;}
+.ring{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,0.06);}
+.ring-1{width:240px;height:240px;animation:ringspin 20s linear infinite;}
+.ring-2{width:200px;height:200px;animation:ringspin 14s linear infinite reverse;}
+.ring-3{width:160px;height:160px;animation:ringspin 9s linear infinite;}
+.ring-1::after{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.4);}
+.ring-2::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:rgba(10,132,255,0.6);}
+.ring-3::after{content:'';position:absolute;top:0;right:0;width:3px;height:3px;border-radius:50%;background:rgba(48,209,88,0.6);}
+@keyframes ringspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* Orb core */
+.orb-core{width:110px;height:110px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;}
+.orb-glow-outer{position:absolute;inset:-20px;border-radius:50%;background:radial-gradient(circle,rgba(10,132,255,0.12) 0%,transparent 70%);animation:orbpulse 3s ease-in-out infinite;}
+.orb-glow-mid{position:absolute;inset:-8px;border-radius:50%;background:radial-gradient(circle,rgba(10,132,255,0.18) 0%,transparent 70%);animation:orbpulse 3s ease-in-out infinite 0.5s;}
+@keyframes orbpulse{0%,100%{opacity:0.6;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+.orb-sphere{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 35% 32%,rgba(255,255,255,0.15) 0%,rgba(10,132,255,0.25) 30%,rgba(5,15,35,0.95) 70%);border:1px solid rgba(10,132,255,0.3);box-shadow:0 0 30px rgba(10,132,255,0.25),0 0 80px rgba(10,132,255,0.1),inset 0 0 30px rgba(0,0,0,0.5);position:relative;overflow:hidden;}
+.orb-sphere::before{content:'';position:absolute;top:12%;left:18%;width:35%;height:30%;border-radius:50%;background:rgba(255,255,255,0.12);filter:blur(6px);}
+.orb-sphere.listening{border-color:rgba(48,209,88,0.4);box-shadow:0 0 30px rgba(48,209,88,0.2),0 0 80px rgba(48,209,88,0.08),inset 0 0 30px rgba(0,0,0,0.5);}
+.orb-sphere.processing{border-color:rgba(255,159,10,0.4);box-shadow:0 0 30px rgba(255,159,10,0.2),0 0 80px rgba(255,159,10,0.08),inset 0 0 30px rgba(0,0,0,0.5);animation:orbspin 1s linear infinite;}
+@keyframes orbspin{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+.orb-sphere.speaking{border-color:rgba(10,132,255,0.6);box-shadow:0 0 40px rgba(10,132,255,0.35),0 0 100px rgba(10,132,255,0.15),inset 0 0 30px rgba(0,0,0,0.5);animation:speakpulse 0.4s ease-in-out infinite alternate;}
+@keyframes speakpulse{0%{transform:scale(0.97)}100%{transform:scale(1.04)}}
+
+/* Status + waveform */
+.orb-info{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.orb-status-badge{font-size:7px;letter-spacing:5px;color:rgba(255,255,255,0.3);font-family:var(--sans);font-weight:300;}
+.waveform{display:flex;align-items:center;gap:2px;height:32px;}
+.wb{width:3px;border-radius:2px;min-height:3px;background:rgba(10,132,255,0.6);}
+
+/* Transcript */
+.transcript-block{width:100%;max-width:520px;z-index:2;}
+.tx-row{display:flex;gap:8px;margin-bottom:5px;padding:0 20px;}
+.tx-row:last-child{margin:0;}
+.tx-prefix{font-size:7px;color:rgba(255,255,255,0.2);flex-shrink:0;margin-top:1px;font-family:var(--mono);}
+.tx-text{font-size:8px;line-height:1.6;font-family:var(--sans);font-weight:300;}
+.tx-text.you{color:rgba(48,209,88,0.75);}
+.tx-text.jar{color:rgba(255,255,255,0.38);}
+
+/* Stats bar */
+.stats-bar{display:flex;border-top:1px solid var(--b);flex-shrink:0;}
+.sb-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px;border-right:1px solid var(--b);}
+.sb-item:last-child{border:none;}
+.sb-v{font-size:13px;font-family:var(--sans);font-weight:200;color:rgba(255,255,255,0.7);}
+.sb-l{font-size:6px;letter-spacing:2px;color:var(--t3);margin-top:1px;font-family:var(--sans);font-weight:300;}
+
+/* MAP — 40% */
+.map-section{flex:1;position:relative;overflow:hidden;background:#07090d;}
+#map-canvas{position:absolute;inset:0;width:100%;height:100%;}
+.map-tag{position:absolute;top:8px;left:10px;font-size:6.5px;letter-spacing:3px;color:rgba(255,255,255,0.18);font-family:var(--sans);font-weight:300;pointer-events:none;}
+.map-legend{position:absolute;bottom:8px;right:8px;background:rgba(7,9,13,0.9);border:1px solid var(--b);padding:7px 10px;backdrop-filter:blur(20px);}
+.leg-row{display:flex;align-items:center;gap:6px;margin-bottom:3px;font-size:6px;color:rgba(255,255,255,0.35);font-family:var(--sans);font-weight:300;letter-spacing:0.5px;}
+.leg-row:last-child{margin:0;}
+.leg-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+
+/* ═══ RIGHT PANEL — TRADING + NEWS ═══ */
+.right-panel{display:flex;flex-direction:column;overflow:hidden;background:var(--panel);height:100%;}
+
+/* Section header */
+.sec-hdr{height:22px;background:rgba(0,0,0,0.4);border-bottom:1px solid var(--b);display:flex;align-items:center;padding:0 10px;flex-shrink:0;}
+.sec-hdr-t{font-size:6.5px;letter-spacing:3px;color:var(--t3);}
+.sec-hdr-r{margin-left:auto;font-size:6.5px;color:rgba(255,255,255,0.15);font-family:var(--sans);font-weight:300;}
+.hdr-dot{width:3.5px;height:3.5px;border-radius:50%;background:var(--up);margin-right:5px;animation:pglow 2s infinite;}
+
+/* TRADING SECTION */
+.trading-section{flex-shrink:0;border-bottom:1px solid var(--b);overflow:hidden;}
+
+/* Price ticker strip */
+.price-strip{display:flex;overflow-x:auto;border-bottom:1px solid var(--b);scrollbar-width:none;}
+.price-strip::-webkit-scrollbar{display:none;}
+.ps-item{flex-shrink:0;padding:5px 10px;border-right:1px solid var(--b);cursor:default;}
+.ps-sym{font-size:7px;color:var(--t3);font-family:var(--sans);font-weight:400;letter-spacing:0.5px;}
+.ps-val{font-size:10px;color:rgba(255,255,255,0.75);font-family:var(--sans);font-weight:300;margin-top:1px;}
+.ps-chg{font-size:7px;font-family:var(--sans);font-weight:400;margin-top:1px;}
+
+/* Chart area */
+.chart-area{padding:8px 10px;border-bottom:1px solid var(--b);}
+.chart-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.chart-title{font-size:8px;color:rgba(255,255,255,0.6);font-family:var(--sans);font-weight:400;}
+.chart-tabs{display:flex;gap:0;}
+.ctab{font-size:6.5px;color:var(--t3);padding:2px 7px;border:1px solid var(--b);cursor:pointer;font-family:var(--sans);font-weight:300;border-right:none;}
+.ctab:last-child{border-right:1px solid var(--b);}
+.ctab.active{color:rgba(255,255,255,0.7);background:rgba(255,255,255,0.06);}
+
+/* Full equity table */
+.eq-table-wrap{}
+.eq-table-wrap::-webkit-scrollbar{display:none;}
+.eq-table{width:100%;border-collapse:collapse;}
+.eq-table thead tr{border-bottom:1px solid var(--b);}
+.eq-table thead td{font-size:6.5px;letter-spacing:1px;color:var(--t3);padding:3px 10px;font-family:var(--sans);font-weight:300;}
+.eq-table tbody tr{border-bottom:1px solid var(--b2);cursor:default;}
+.eq-table tbody tr:hover{background:rgba(255,255,255,0.02);}
+.eq-table tbody td{padding:4px 10px;font-size:8px;font-family:var(--sans);font-weight:300;}
+.td-sym{color:rgba(255,255,255,0.75);font-weight:500;width:44px;}
+.td-name{color:var(--t3);font-size:7px;}
+.td-val{text-align:right;color:rgba(255,255,255,0.6);}
+.td-chg{text-align:right;font-weight:400;}
+.td-vol{text-align:right;color:var(--t3);font-size:7px;}
+.td-bar{width:50px;padding:4px 8px;}
+.mini-bar{height:2px;background:rgba(255,255,255,0.05);border-radius:1px;}
+.mini-fill{height:100%;border-radius:1px;}
+.up{color:var(--up);}.dn{color:var(--dn);}
+
+/* Spark chart strip */
+.spark-strip{display:flex;gap:0;border-top:1px solid var(--b);border-bottom:1px solid var(--b);}
+.spark-item{flex:1;padding:5px 8px;border-right:1px solid var(--b);}
+.spark-item:last-child{border:none;}
+.spark-lbl{font-size:6.5px;color:var(--t3);margin-bottom:3px;display:flex;justify-content:space-between;font-family:var(--sans);font-weight:300;}
+
+/* NEWS SECTION */
+.news-section{flex:1;overflow-y:auto;min-height:0;}
+.news-section::-webkit-scrollbar{width:2px;}
+.news-section::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.07);}
+.ni{padding:7px 10px;border-bottom:1px solid var(--b2);display:flex;gap:8px;cursor:default;}
+.ni:hover{background:rgba(255,255,255,0.015);}
+.ni-left{display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0;padding-top:2px;}
+.ni-bar{width:2px;flex:1;border-radius:1px;min-height:20px;}
+.ni-time{font-size:6px;color:var(--t3);font-family:var(--sans);font-weight:300;white-space:nowrap;}
+.ni-body{}
+.ni-src{font-size:6px;letter-spacing:2px;color:var(--t3);margin-bottom:2px;font-family:var(--sans);font-weight:400;display:flex;justify-content:space-between;align-items:center;}
+.ni-hed{font-size:7.5px;color:rgba(255,255,255,0.55);line-height:1.6;font-family:var(--sans);font-weight:300;}
+.imp{font-size:6px;letter-spacing:0.5px;padding:1px 5px;border-radius:8px;font-family:var(--sans);font-weight:400;}
+.imp-h{color:var(--dn);background:rgba(255,69,58,0.1);border:1px solid rgba(255,69,58,0.2);}
+.imp-m{color:var(--orange);background:rgba(255,159,10,0.08);border:1px solid rgba(255,159,10,0.18);}
+.imp-l{color:var(--up);background:rgba(48,209,88,0.08);border:1px solid rgba(48,209,88,0.15);}
+.imp-b{color:#fff;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);}
+
+/* TICKER */
+.ticker{height:20px;background:rgba(0,0,0,0.6);border-top:1px solid var(--b);display:flex;align-items:center;flex-shrink:0;overflow:hidden;}
+.tk-lbl{font-size:6px;letter-spacing:2px;color:var(--t3);padding:0 10px;border-right:1px solid var(--b);white-space:nowrap;height:100%;display:flex;align-items:center;font-family:var(--sans);font-weight:300;}
+.tk-scroll{flex:1;overflow:hidden;}
+.tk-inner{display:flex;animation:tscroll 38s linear infinite;white-space:nowrap;}
+@keyframes tscroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.tk-i{font-size:7.5px;color:rgba(255,255,255,0.25);padding:0 12px;border-right:1px solid rgba(255,255,255,0.04);font-family:var(--sans);font-weight:300;}
+.tk-i b{color:rgba(255,255,255,0.55);font-weight:400;}
+
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-logo">J.A.R.V.I.S</div>
+  <div class="tb-item">MODEL <b>LLAMA-3.3-70B</b></div>
+  <div class="tb-item">STT <b>SAARIKA-V2.5</b></div>
+  <div class="tb-item">TTS <b>ONYX</b></div>
+  <div class="tb-item">PING <b style="color:var(--up)">11ms</b></div>
+  <div class="tb-item">LOAD <b>43%</b></div>
+  <div class="tb-item"><div class="live-pill"></div><span style="color:var(--up);letter-spacing:2px;font-size:7px;">LIVE</span></div>
+  <div class="tb-right"><div class="tb-clock" id="clock">--:--:--</div></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ═══ LEFT PANEL ═══ -->
+  <div class="left-panel">
+
+    <!-- JARVIS VOICE — 60% -->
+    <div class="voice-section">
+      <div class="orb-container">
+        <div class="rings">
+          <div class="ring ring-1"></div>
+          <div class="ring ring-2"></div>
+          <div class="ring ring-3"></div>
+          <div class="orb-core">
+            <div class="orb-glow-outer"></div>
+            <div class="orb-glow-mid"></div>
+            <div class="orb-sphere" id="orb-sphere"></div>
+          </div>
+        </div>
+
+        <div class="orb-info">
+          <div class="orb-status-badge" id="orb-status">STANDBY</div>
+          <div class="waveform" id="waveform"></div>
+        </div>
+
+        <div class="transcript-block">
+          <div class="tx-row">
+            <span class="tx-prefix">[USR]</span>
+            <span class="tx-text you" id="ut">What is the latest on AI and Tesla today?</span>
+          </div>
+          <div class="tx-row">
+            <span class="tx-prefix">[JRV]</span>
+            <span class="tx-text jar" id="jt">Tesla up 5.87% on delivery beat, sir. OpenAI dropped GPT-5 eight minutes ago — real-time multimodal reasoning. NVDA at +3.42%. Shall I prepare a full briefing?</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats bar at bottom of voice section -->
+      <div class="stats-bar" style="position:absolute;bottom:0;left:0;right:0;">
+        <div class="sb-item"><div class="sb-v" id="exc">0</div><div class="sb-l">EXCHANGES</div></div>
+        <div class="sb-item"><div class="sb-v" id="upt">00:00</div><div class="sb-l">UPTIME</div></div>
+        <div class="sb-item"><div class="sb-v" style="font-size:9px;color:var(--up)">ONLINE</div><div class="sb-l">STATUS</div></div>
+        <div class="sb-item"><div class="sb-v" style="color:var(--up)">11ms</div><div class="sb-l">LATENCY</div></div>
+        <div class="sb-item"><div class="sb-v">GROQ</div><div class="sb-l">ENGINE</div></div>
+      </div>
+    </div>
+
+    <!-- MAP — 40% -->
+    <div class="map-section" id="map-wrap">
+      <canvas id="map-canvas"></canvas>
+      <div class="map-tag">GLOBAL INTEL MONITOR — LIVE</div>
+      <div class="map-legend">
+        <div class="leg-row"><div class="leg-dot" style="background:#0a84ff"></div>Economy</div>
+        <div class="leg-row"><div class="leg-dot" style="background:#30d158"></div>Technology</div>
+        <div class="leg-row"><div class="leg-dot" style="background:#ffd60a"></div>Geopolitics</div>
+        <div class="leg-row"><div class="leg-dot" style="background:#ff453a"></div>Alert</div>
+        <div class="leg-row"><div class="leg-dot" style="background:#bf5af2"></div>Aerospace</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ RIGHT PANEL ═══ -->
+  <div class="right-panel">
+
+    <!-- TRADING SECTION -->
+    <div class="trading-section">
+      <div class="sec-hdr">
+        <div class="hdr-dot"></div>
+        <div class="sec-hdr-t">TRADING TERMINAL</div>
+        <div class="sec-hdr-r">NYSE · NASDAQ · CRYPTO · FX</div>
+      </div>
+
+      <!-- Price strip -->
+      <div class="price-strip">
+        <div class="ps-item"><div class="ps-sym">NVDA</div><div class="ps-val">134.72</div><div class="ps-chg up">▲ +3.42%</div></div>
+        <div class="ps-item"><div class="ps-sym">TSLA</div><div class="ps-val">248.91</div><div class="ps-chg up">▲ +5.87%</div></div>
+        <div class="ps-item"><div class="ps-sym">AAPL</div><div class="ps-val">211.45</div><div class="ps-chg dn">▼ -1.21%</div></div>
+        <div class="ps-item"><div class="ps-sym">BTC</div><div class="ps-val">67,420</div><div class="ps-chg up">▲ +2.31%</div></div>
+        <div class="ps-item"><div class="ps-sym">S&P</div><div class="ps-val">5,234</div><div class="ps-chg up">▲ +0.62%</div></div>
+        <div class="ps-item"><div class="ps-sym">GOLD</div><div class="ps-val">2,341</div><div class="ps-chg up">▲ +0.44%</div></div>
+      </div>
+
+      <!-- Chart -->
+      <div class="chart-area">
+        <div class="chart-hdr">
+          <div class="chart-title">NASDAQ COMPOSITE — INTRADAY</div>
+          <div class="chart-tabs">
+            <div class="ctab active">1D</div>
+            <div class="ctab">1W</div>
+            <div class="ctab">1M</div>
+            <div class="ctab">1Y</div>
+          </div>
+        </div>
+        <svg width="100%" height="52" viewBox="0 0 360 52" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0a84ff" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="#0a84ff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- Grid -->
+          <line x1="0" y1="13" x2="360" y2="13" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"/>
+          <line x1="0" y1="26" x2="360" y2="26" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"/>
+          <line x1="0" y1="39" x2="360" y2="39" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"/>
+          <!-- Chart line -->
+          <path d="M0,44 L15,40 L30,38 L45,32 L60,35 L75,28 L90,24 L105,26 L120,18 L135,14 L150,16 L165,10 L180,12 L195,8 L210,6 L225,9 L240,4 L255,3 L270,6 L285,2 L300,4 L315,1 L330,2 L345,0 L360,1" fill="none" stroke="#0a84ff" stroke-width="1.4" opacity="0.9"/>
+          <path d="M0,44 L15,40 L30,38 L45,32 L60,35 L75,28 L90,24 L105,26 L120,18 L135,14 L150,16 L165,10 L180,12 L195,8 L210,6 L225,9 L240,4 L255,3 L270,6 L285,2 L300,4 L315,1 L330,2 L345,0 L360,1 L360,52 L0,52Z" fill="url(#cg)"/>
+          <!-- Current price line -->
+          <line x1="0" y1="1" x2="360" y2="1" stroke="rgba(10,132,255,0.2)" stroke-width="0.5" stroke-dasharray="2,4"/>
+          <!-- Time labels -->
+          <text x="0" y="51" font-family="Inter" font-size="6" fill="rgba(255,255,255,0.2)">09:30</text>
+          <text x="80" y="51" font-family="Inter" font-size="6" fill="rgba(255,255,255,0.2)">11:00</text>
+          <text x="170" y="51" font-family="Inter" font-size="6" fill="rgba(255,255,255,0.2)">13:00</text>
+          <text x="260" y="51" font-family="Inter" font-size="6" fill="rgba(255,255,255,0.2)">15:00</text>
+          <text x="330" y="51" font-family="Inter" font-size="6" fill="rgba(255,255,255,0.2)">16:00</text>
+        </svg>
+      </div>
+
+      <!-- Full equity table -->
+      <div class="eq-table-wrap">
+        <table class="eq-table">
+          <thead>
+            <tr>
+              <td>SYMBOL</td>
+              <td>NAME</td>
+              <td style="text-align:right">PRICE</td>
+              <td style="text-align:right">CHANGE</td>
+              <td style="text-align:right">VOL</td>
+              <td style="width:50px"></td>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="td-sym">NVDA</td><td class="td-name">NVIDIA Corp</td><td class="td-val">134.72</td><td class="td-chg up">+3.42%</td><td class="td-vol">184M</td><td class="td-bar"><div class="mini-bar"><div class="mini-fill up" style="width:82%;background:var(--up)"></div></div></td></tr>
+            <tr><td class="td-sym">TSLA</td><td class="td-name">Tesla Inc</td><td class="td-val">248.91</td><td class="td-chg up">+5.87%</td><td class="td-vol">122M</td><td class="td-bar"><div class="mini-bar"><div class="mini-fill up" style="width:74%;background:var(--up)"></div></div></td></tr>
+            <tr><td class="td-sym">AAPL</td><td class="td-name">Apple Inc</td><td class="td-val">211.45</td><td class="td-chg dn">-1.21%</td><td class="td-vol">98M</td><td class="td-bar"><div class="mini-bar"><div class="mini-fill dn" style="width:65%;background:var(--dn)"></div></div></td></tr>
+            <tr><td class="td-sym">MSFT</td><td class="td-name">Microsoft</td><td class="td-val">421.30</td><td class="td-chg up">+0.94%</td><td class="td-vol">76M</td><td class="td-bar"><div class="mini-bar"><div class="mini-fill up" style="width:88%;background:var(--up)"></div></div></td></tr>
+            <tr><td class="td-sym">META</td><td class="td-name">Meta Platforms</td><td class="td-val">512.88</td><td class="td-chg up">+2.11%</td><td class="td-vol">54M</td><td class="td-bar"><div class="mini-bar"><div class="mini-fill up" style="width:70%;background:var(--up)"></div></div></td></tr>
+            <tr><td class="td-sym">GOOGL</td><td class="td-name">Alphabet Inc</td><td class="td-val">178.22</td><td class="td-chg dn">-0.63%</td><td class="td-vol">48M</td><td class="td-bar"><div class="mini-bar"><div class="mini-fill dn" style="width:48%;background:var(--dn)"></div></div></td></tr>
+            <tr><td class="td-sym">AMD</td><td class="td-name">Advanced Micro</td><td class="td-val">162.44</td><td class="td-chg up">+1.77%</td><td class="td-vol">62M</td><td class="td-bar"><div class="mini-bar"><div class="mini-fill up" style="width:60%;background:var(--up)"></div></div></td></tr>
+            <tr><td class="td-sym">BTC</td><td class="td-name">Bitcoin</td><td class="td-val">67,420</td><td class="td-chg up">+2.31%</td><td class="td-vol">—</td><td class="td-bar"><div class="mini-bar"><div class="mini-fill up" style="width:78%;background:var(--up)"></div></div></td></tr>
+            <tr><td class="td-sym">ETH</td><td class="td-name">Ethereum</td><td class="td-val">3,840</td><td class="td-chg up">+1.82%</td><td class="td-vol">—</td><td class="td-bar"><div class="mini-bar"><div class="mini-fill up" style="width:62%;background:var(--up)"></div></div></td></tr>
+            <tr><td class="td-sym">GOLD</td><td class="td-name">Gold Spot</td><td class="td-val">2,341</td><td class="td-chg up">+0.44%</td><td class="td-vol">—</td><td class="td-bar"><div class="mini-bar"><div class="mini-fill up" style="width:58%;background:var(--up)"></div></div></td></tr>
+            <tr><td class="td-sym">OIL</td><td class="td-name">Crude WTI</td><td class="td-val">78.20</td><td class="td-chg dn">-3.10%</td><td class="td-vol">—</td><td class="td-bar"><div class="mini-bar"><div class="mini-fill dn" style="width:35%;background:var(--dn)"></div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Spark strip -->
+      <div class="spark-strip">
+        <div class="spark-item">
+          <div class="spark-lbl"><span>S&P 500</span><span class="up">+0.62%</span></div>
+          <svg width="100%" height="22" viewBox="0 0 100 22" preserveAspectRatio="none">
+            <defs><linearGradient id="sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#30d158" stop-opacity="0.25"/><stop offset="100%" stop-color="#30d158" stop-opacity="0"/></linearGradient></defs>
+            <path d="M0,18 L10,15 L20,13 L30,10 L40,12 L50,7 L60,5 L70,8 L80,3 L90,1 L100,0" fill="none" stroke="#30d158" stroke-width="1.2" opacity="0.85"/>
+            <path d="M0,18 L10,15 L20,13 L30,10 L40,12 L50,7 L60,5 L70,8 L80,3 L90,1 L100,0 L100,22 L0,22Z" fill="url(#sg1)"/>
+          </svg>
+        </div>
+        <div class="spark-item">
+          <div class="spark-lbl"><span>NASDAQ</span><span class="up">+0.89%</span></div>
+          <svg width="100%" height="22" viewBox="0 0 100 22" preserveAspectRatio="none">
+            <defs><linearGradient id="sg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0a84ff" stop-opacity="0.25"/><stop offset="100%" stop-color="#0a84ff" stop-opacity="0"/></linearGradient></defs>
+            <path d="M0,16 L10,14 L20,12 L30,8 L40,10 L50,5 L60,3 L70,6 L80,1 L90,2 L100,0" fill="none" stroke="#0a84ff" stroke-width="1.2" opacity="0.85"/>
+            <path d="M0,16 L10,14 L20,12 L30,8 L40,10 L50,5 L60,3 L70,6 L80,1 L90,2 L100,0 L100,22 L0,22Z" fill="url(#sg2)"/>
+          </svg>
+        </div>
+        <div class="spark-item">
+          <div class="spark-lbl"><span>DOW</span><span class="up">+0.41%</span></div>
+          <svg width="100%" height="22" viewBox="0 0 100 22" preserveAspectRatio="none">
+            <defs><linearGradient id="sg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd60a" stop-opacity="0.25"/><stop offset="100%" stop-color="#ffd60a" stop-opacity="0"/></linearGradient></defs>
+            <path d="M0,19 L10,16 L20,15 L30,13 L40,14 L50,10 L60,9 L70,11 L80,7 L90,5 L100,3" fill="none" stroke="#ffd60a" stroke-width="1.2" opacity="0.85"/>
+            <path d="M0,19 L10,16 L20,15 L30,13 L40,14 L50,10 L60,9 L70,11 L80,7 L90,5 L100,3 L100,22 L0,22Z" fill="url(#sg3)"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEWS SECTION -->
+    <div class="sec-hdr">
+      <div class="hdr-dot" style="animation:pglow 1.5s infinite;"></div>
+      <div class="sec-hdr-t">GLOBAL INTEL FEED</div>
+      <div class="sec-hdr-r">8 ACTIVE SIGNALS</div>
+    </div>
+    <div class="news-section">
+      <div class="ni">
+        <div class="ni-left"><div class="ni-bar" style="background:#0a84ff;"></div><div class="ni-time">2m</div></div>
+        <div class="ni-body"><div class="ni-src"><span>REUTERS · US ECONOMY</span><span class="imp imp-h">HIGH</span></div><div class="ni-hed">Fed signals September rate cut as inflation cools to 2.1% — first reduction in 14 months, dollar weakens</div></div>
+      </div>
+      <div class="ni">
+        <div class="ni-left"><div class="ni-bar" style="background:#30d158;"></div><div class="ni-time">8m</div></div>
+        <div class="ni-body"><div class="ni-src"><span>TECHCRUNCH · AI</span><span class="imp imp-b">BREAKING</span></div><div class="ni-hed">OpenAI GPT-5 launches with real-time multimodal reasoning and 1M token context — NVDA up 3.4%</div></div>
+      </div>
+      <div class="ni">
+        <div class="ni-left"><div class="ni-bar" style="background:#ff453a;"></div><div class="ni-time">11m</div></div>
+        <div class="ni-body"><div class="ni-src"><span>FT · COMMODITIES</span><span class="imp imp-h">ALERT</span></div><div class="ni-hed">Oil drops 3.2% after surprise OPEC+ output increase of 500k barrels per day announced in Vienna</div></div>
+      </div>
+      <div class="ni">
+        <div class="ni-left"><div class="ni-bar" style="background:#ffd60a;"></div><div class="ni-time">19m</div></div>
+        <div class="ni-body"><div class="ni-src"><span>BLOOMBERG · GEOPOLITICS</span><span class="imp imp-m">MEDIUM</span></div><div class="ni-hed">China commissions 5GW solar installation — world's largest single renewable energy deployment</div></div>
+      </div>
+      <div class="ni">
+        <div class="ni-left"><div class="ni-bar" style="background:#bf5af2;"></div><div class="ni-time">27m</div></div>
+        <div class="ni-body"><div class="ni-src"><span>NASA · AEROSPACE</span><span class="imp imp-l">CONFIRMED</span></div><div class="ni-hed">SpaceX Starship completes first full orbital return — heat shield performs nominally on atmospheric reentry</div></div>
+      </div>
+      <div class="ni">
+        <div class="ni-left"><div class="ni-bar" style="background:#0a84ff;"></div><div class="ni-time">34m</div></div>
+        <div class="ni-body"><div class="ni-src"><span>EURONEWS · EUROPE</span><span class="imp imp-m">MEDIUM</span></div><div class="ni-hed">European indices hit 3-year high as ECB signals dovish pivot in upcoming Q3 policy meeting</div></div>
+      </div>
+      <div class="ni">
+        <div class="ni-left"><div class="ni-bar" style="background:#30d158;"></div><div class="ni-time">52m</div></div>
+        <div class="ni-body"><div class="ni-src"><span>WIRED · CHIPS</span><span class="imp imp-h">HIGH</span></div><div class="ni-hed">NVIDIA Blackwell B300 GPU announced — 40% performance leap over B200, production Q1 next year</div></div>
+      </div>
+      <div class="ni">
+        <div class="ni-left"><div class="ni-bar" style="background:#ffd60a;"></div><div class="ni-time">1h</div></div>
+        <div class="ni-body"><div class="ni-src"><span>NIKKEI · ASIA</span><span class="imp imp-l">LOW</span></div><div class="ni-hed">Nikkei 225 rallies 1.12% on strong trade surplus data and Bank of Japan monetary policy hold</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="tk-lbl">LIVE MARKET</div>
+  <div class="tk-scroll">
+    <div class="tk-inner">
+      <span class="tk-i">S&P 500 <b>5,234</b> <span class="up">▲ +0.62%</span></span>
+      <span class="tk-i">NASDAQ <b>18,342</b> <span class="up">▲ +0.89%</span></span>
+      <span class="tk-i">DOW <b>39,847</b> <span class="up">▲ +0.41%</span></span>
+      <span class="tk-i">BTC <b>67,420</b> <span class="up">▲ +2.31%</span></span>
+      <span class="tk-i">ETH <b>3,840</b> <span class="up">▲ +1.82%</span></span>
+      <span class="tk-i">NVDA <b>134.72</b> <span class="up">▲ +3.42%</span></span>
+      <span class="tk-i">TSLA <b>248.91</b> <span class="up">▲ +5.87%</span></span>
+      <span class="tk-i">AAPL <b>211.45</b> <span class="dn">▼ -1.21%</span></span>
+      <span class="tk-i">MSFT <b>421.30</b> <span class="up">▲ +0.94%</span></span>
+      <span class="tk-i">GOLD <b>2,341/oz</b> <span class="up">▲ +0.44%</span></span>
+      <span class="tk-i">OIL <b>78.20</b> <span class="dn">▼ -3.10%</span></span>
+      <span class="tk-i">USD/EUR <b>0.9231</b> <span class="dn">▼</span></span>
+      <span class="tk-i">USD/JPY <b>149.24</b> <span class="up">▲</span></span>
+      <span class="tk-i">NIKKEI <b>38,912</b> <span class="up">▲ +1.12%</span></span>
+      <span class="tk-i">SOL <b>148.22</b> <span class="dn">▼ -0.91%</span></span>
+      <span class="tk-i">S&P 500 <b>5,234</b> <span class="up">▲ +0.62%</span></span>
+      <span class="tk-i">NASDAQ <b>18,342</b> <span class="up">▲ +0.89%</span></span>
+      <span class="tk-i">BTC <b>67,420</b> <span class="up">▲ +2.31%</span></span>
+      <span class="tk-i">NVDA <b>134.72</b> <span class="up">▲ +3.42%</span></span>
+      <span class="tk-i">GOLD <b>2,341/oz</b> <span class="up">▲ +0.44%</span></span>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+// ═══ WAVEFORM ═══
+const wf = document.getElementById('waveform');
+for(let i=0;i<28;i++){
+  const b=document.createElement('div');
+  b.className='wb';
+  b.style.height=Math.random()*24+3+'px';
+  wf.appendChild(b);
+}
+setInterval(()=>{
+  wf.querySelectorAll('.wb').forEach(b=>{
+    b.style.height=Math.random()*24+3+'px';
+    b.style.transition='height 0.12s ease';
+  });
+},120);
+
+// ═══ CLOCK ═══
+function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-US',{hour12:false});setTimeout(tick,1000);}
+tick();
+
+// ═══ UPTIME + EXCHANGES ═══
+let s=0,ex=47;
+setInterval(()=>{
+  s++;
+  document.getElementById('upt').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+},1000);
+setInterval(()=>{if(Math.random()>0.6){ex++;document.getElementById('exc').textContent=ex;}},7000);
+
+// ═══ ORB STATE ═══
+const states=['LISTENING','PROCESSING','SPEAKING','STANDBY'];
+const orbSphere=document.getElementById('orb-sphere');
+const orbStatus=document.getElementById('orb-status');
+let si=0;
+setInterval(()=>{
+  si=(si+1)%states.length;
+  const st=states[si];
+  orbStatus.textContent=st;
+  orbSphere.className='orb-sphere '+st.toLowerCase();
+},3500);
+
+// ═══ SERVER POLLING ═══
+let lastTranscript='',lastReply='';
+async function poll(){
+  try{
+    const r=await fetch('http://localhost:8765/status');
+    const d=await r.json();
+    orbStatus.textContent=d.state.toUpperCase();
+    orbSphere.className='orb-sphere '+d.state;
+    if(d.transcript&&d.transcript!==lastTranscript){
+      lastTranscript=d.transcript;
+      document.getElementById('ut').textContent=d.transcript;
+    }
+    if(d.reply&&d.reply!==lastReply){
+      lastReply=d.reply;
+      document.getElementById('jt').textContent=d.reply;
+    }
+  }catch(e){}
+  setTimeout(poll,300);
+}
+poll();
+
+// ═══ MAP ═══
+const canvas=document.getElementById('map-canvas');
+const ctx=canvas.getContext('2d');
+const mapWrap=document.getElementById('map-wrap');
+let worldData=null,projection=null,pathGen=null,animT=0;
+
+const signals=[
+  [-74.0,  40.7,  '#0a84ff','New York',       5],
+  [-122.4, 37.7,  '#30d158','San Francisco',  6],
+  [-0.1,   51.5,  '#0a84ff','London',         5],
+  [13.4,   52.5,  '#0a84ff','Frankfurt',      4],
+  [2.3,    48.9,  '#0a84ff','Paris',          4],
+  [37.6,   55.7,  '#ff453a','Moscow',         4],
+  [46.7,   24.7,  '#ff453a','Riyadh',         5],
+  [55.3,   25.2,  '#ffd60a','Dubai',          4],
+  [72.8,   18.9,  '#ffd60a','Mumbai',         4],
+  [103.8,   1.3,  '#30d158','Singapore',      4],
+  [116.4,  39.9,  '#ffd60a','Beijing',        5],
+  [139.7,  35.7,  '#30d158','Tokyo',          5],
+  [-80.2,  28.5,  '#bf5af2','Cape Canaveral', 5],
+  [-87.6,  41.8,  '#30d158','Chicago',        4],
+  [-46.6, -23.5,  '#0a84ff','São Paulo',      4],
+  [151.2, -33.8,  '#30d158','Sydney',         4],
+  [28.0,  -26.2,  '#ffd60a','Johannesburg',   3],
+  [77.2,   28.6,  '#ffd60a','Delhi',          4],
+];
+
+const conns=[[0,2],[0,1],[2,3],[2,4],[0,5],[5,6],[10,11],[1,11],[2,10],[6,7],[8,9]];
+
+function resizeMap(){
+  canvas.width=mapWrap.clientWidth;
+  canvas.height=mapWrap.clientHeight;
+  projection=d3.geoNaturalEarth1()
+    .scale(canvas.width/4.8)
+    .translate([canvas.width/2,canvas.height/2]);
+  pathGen=d3.geoPath().projection(projection).context(ctx);
+}
+
+function drawMap(){
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  // BG
+  const bg=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*0.8);
+  bg.addColorStop(0,'#0c1624');
+  bg.addColorStop(1,'#060810');
+  ctx.fillStyle=bg;
+  ctx.fillRect(0,0,W,H);
+
+  if(!worldData){requestAnimationFrame(drawMap);return;}
+
+  // Graticule
+  const grat=d3.geoGraticule().step([20,20])();
+  ctx.beginPath();pathGen(grat);
+  ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=0.4;ctx.stroke();
+
+  // Sphere
+  ctx.beginPath();pathGen({type:'Sphere'});
+  ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.lineWidth=0.8;ctx.stroke();
+
+  // Countries
+  const countries=topojson.feature(worldData,worldData.objects.countries);
+  countries.features.forEach(f=>{
+    ctx.beginPath();pathGen(f);
+    ctx.fillStyle='#0f1c2a';ctx.fill();
+    ctx.strokeStyle='#1c3045';ctx.lineWidth=0.5;ctx.stroke();
+  });
+
+  // Borders
+  const borders=topojson.mesh(worldData,worldData.objects.countries,(a,b)=>a!==b);
+  ctx.beginPath();pathGen(borders);
+  ctx.strokeStyle='rgba(80,140,200,0.08)';ctx.lineWidth=0.3;ctx.stroke();
+
+  // Connection arcs
+  ctx.setLineDash([4,6]);
+  conns.forEach(([i,j])=>{
+    const p1=projection([signals[i][0],signals[i][1]]);
+    const p2=projection([signals[j][0],signals[j][1]]);
+    if(!p1||!p2)return;
+    const mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2-15;
+    ctx.beginPath();
+    ctx.moveTo(p1[0],p1[1]);
+    ctx.quadraticCurveTo(mx,my,p2[0],p2[1]);
+    ctx.strokeStyle=signals[i][2]+'30';
+    ctx.lineWidth=0.7;ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  // Signal dots
+  signals.forEach((sig,idx)=>{
+    const p=projection([sig[0],sig[1]]);
+    if(!p)return;
+    const[px,py]=p,r=sig[4],color=sig[2];
+    const phase=(animT*0.7+idx*0.65)%(Math.PI*2);
+    const pr=r+Math.sin(phase)*5+5;
+    const pa=0.35-(Math.sin(phase)*0.5+0.5)*0.3;
+
+    // Outer pulse ring
+    ctx.beginPath();ctx.arc(px,py,pr,0,Math.PI*2);
+    const hex=Math.round(pa*255).toString(16).padStart(2,'0');
+    ctx.fillStyle=color+hex;ctx.fill();
+
+    // Mid glow
+    const g=ctx.createRadialGradient(px,py,0,px,py,r*2.2);
+    g.addColorStop(0,color+'55');g.addColorStop(1,color+'00');
+    ctx.beginPath();ctx.arc(px,py,r*2.2,0,Math.PI*2);
+    ctx.fillStyle=g;ctx.fill();
+
+    // Core
+    const gc=ctx.createRadialGradient(px-r*0.2,py-r*0.2,0,px,py,r);
+    gc.addColorStop(0,'#ffffff');gc.addColorStop(0.4,color);gc.addColorStop(1,color+'88');
+    ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);
+    ctx.fillStyle=gc;ctx.fill();
+
+    // City label
+    ctx.fillStyle='rgba(255,255,255,0.4)';
+    ctx.font='300 6px Inter,sans-serif';
+    ctx.fillText(sig[3],px+r+3,py+2);
+  });
+
+  animT+=0.04;
+  requestAnimationFrame(drawMap);
+}
+
+fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+  .then(r=>r.json())
+  .then(data=>{worldData=data;resizeMap();drawMap();});
+
+window.addEventListener('resize',()=>{resizeMap();});
+</script>
+</body>
+</html>
